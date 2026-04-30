@@ -1,8 +1,9 @@
 const express = require('express');
 const sequelize = require('./config/database');
 const peliculaRoutes = require('./routes/peliculaRoutes');
+const authRoutes = require('./routes/authRoutes');
 const logger = require('./middlewares/logger');
-const validarApiKey = require('./middlewares/validarApiKey');
+const validarToken = require('./middlewares/validarToken');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -11,12 +12,18 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(logger);
 
-// Rutas
-app.use('/peliculas', validarApiKey, peliculaRoutes);
+// Rutas de autenticación (sin middleware de token)
+app.use('/auth', authRoutes);
+
+// Middleware de validación de token para todas las rutas siguientes
+app.use(validarToken);
+
+// Rutas protegidas
+app.use('/peliculas', peliculaRoutes);
 
 // Ruta de prueba
 app.get('/', (req, res) => {
-  res.json({ mensaje: 'API de Películas funcionando' });
+  res.json({ mensaje: 'API de Películas funcionando', usuario: req.usuario });
 });
 
 // Sincronizar base de datos y iniciar servidor
